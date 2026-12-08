@@ -109,7 +109,7 @@ Rails と意図的に変えたところ:
 - Rails 本番 SQLite を `.backup` で取得 (orders の最終更新 2026-08-13) → export → remote D1 に import。件数一致: users 3 / fellowships 93 / events 1 / orders 257 / pre_event 16 / proxy_inventory 6 / inventory_check 27。
 - `dedications` をデプロイ。https://dedications.kusanaginoturugi.workers.dev
 - 外からの確認: `/health` 200、未サインインの `/orders` は `/session/new` へ 303、`/assets/app.css` 200、`/dev/sign_in` 404、`/auth/authentik` は workers.dev の callback で Authentik へ 302、他オリジンの POST は 403。
-- 旧 Worker `dedications-app` は Cloudflare に残っている。
+- 旧名 `dedications-app` の Worker は Cloudflare に存在しない (設定上の名前だけで、一度もデプロイされていなかった)。
 
 ## 2026-12-08 旧ホスト名のリダイレクト
 
@@ -119,3 +119,10 @@ Rails と意図的に変えたところ:
 - Worker の route で飛ばす案は、wrangler の API トークンに `showway.biz` の Workers Routes 編集権限がなく失敗したので取りやめた (コードは元に戻した)。
 - 確認: `/`, `/orders?tab=x`, `/reports/pre_event` がパスとクエリを保ったまま workers.dev へ 302。
 - これで Rails 版にはこのホスト名で入れなくなった。
+
+## 2026-12-08 Rails 版の停止
+
+- 本番 (workers.dev) で Authentik サインインを確認。
+- 停止前に Rails 本番 DB と import 済みスナップショットを比べ、orders 件数・各テーブルの最終更新が一致することを確認。
+- showway-t4g のコンテナで `dedications.service` を `systemctl disable --now` (inactive / disabled)。
+- Rails repo の GitHub Actions は main への push で `systemctl restart dedications.service` するので、Rails repo に push すると再び起動する。

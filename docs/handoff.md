@@ -18,9 +18,9 @@ D1 には同日取得した Rails 本番 SQLite を投入済み。
 
 ## 残っている作業
 
-1. 本番でサインイン → 申込入力・CSV・PDF を確認する
-2. 切り替え後、Rails 版への入力を止める (並行で入力すると D1 とずれる。Rails 側で入力があったら export → import をやり直す)
-3. 動作確認後、旧 Worker `dedications-app` を削除する
+1. 本番で申込入力・CSV・PDF を確認する (サインインは確認済み)
+
+Rails 版の `dedications.service` は 2026-12-08 に停止・無効化した。Rails repo の main に push すると自動デプロイで再起動するので注意。
 
 ## 注意
 
