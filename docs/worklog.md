@@ -100,3 +100,13 @@ Rails と意図的に変えたところ:
 - 申込の登録 (伝道会コード入力からの解決)、ページ番号重複・通し番号重複の 422、空欄更新で値が残ること、flash 表示。
 - 前夜祭・代理在庫の保存 (範囲外 index・負数・不正 field を無視)、3種の CSV を CP932 として読めること、3種の PDF が A4 1 ページで出ること。
 - Rails development DB から export → local D1 import で件数一致 (users 2 / fellowships 94 / events 1 / orders 2 / inventory_check 21)。
+
+## 2026-12-08 本番デプロイ
+
+- `dedications-report-renderer` をデプロイ、remote D1 に `0002` を適用。
+- secret `SESSION_SECRET` (乱数) / `AUTHENTIK_CLIENT_ID` / `AUTHENTIK_CLIENT_SECRET` (Rails 本番と同じ値) を登録。
+- Authentik `dedications-oidc` に Redirect URI `https://dedications.kusanaginoturugi.workers.dev/auth/callback` を追加 (管理画面で手作業)。
+- Rails 本番 SQLite を `.backup` で取得 (orders の最終更新 2026-08-13) → export → remote D1 に import。件数一致: users 3 / fellowships 93 / events 1 / orders 257 / pre_event 16 / proxy_inventory 6 / inventory_check 27。
+- `dedications` をデプロイ。https://dedications.kusanaginoturugi.workers.dev
+- 外からの確認: `/health` 200、未サインインの `/orders` は `/session/new` へ 303、`/assets/app.css` 200、`/dev/sign_in` 404、`/auth/authentik` は workers.dev の callback で Authentik へ 302、他オリジンの POST は 403。
+- 旧 Worker `dedications-app` は Cloudflare に残っている。

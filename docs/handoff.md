@@ -2,8 +2,8 @@
 
 ## 現在地
 
-Rails 版の機能は一通り移植済み (2026-12-08、詳細は `docs/worklog.md`)。local で全画面・CSV・PDF を確認した。
-まだ Cloudflare にはデプロイしていない。公開先は https://dedications.kusanaginoturugi.workers.dev 。
+Rails 版の機能は一通り移植済みで、2026-12-08 に https://dedications.kusanaginoturugi.workers.dev へデプロイした (詳細は `docs/worklog.md`)。
+D1 には同日取得した Rails 本番 SQLite を投入済み。
 
 ## 主要ファイル
 
@@ -15,14 +15,11 @@ Rails 版の機能は一通り移植済み (2026-12-08、詳細は `docs/worklog
 - `src/domain/`: Rails の `Order` / `Fellowship` / `ReportsController` の計算
 - `scripts/export-rails-sqlite-to-d1-sql.sh`: Rails SQLite → D1 import SQL
 
-## 公開までに残っている作業
+## 残っている作業
 
-1. Authentik の provider `dedications-oidc` に Redirect URI `https://dedications.kusanaginoturugi.workers.dev/auth/callback` を追加する
-2. secret を入れる: `AUTHENTIK_CLIENT_ID` / `AUTHENTIK_CLIENT_SECRET` (Rails 本番の `/etc/dedications/authentik.env` と同じ値) と `SESSION_SECRET` (新規に乱数)
-3. renderer をデプロイ (`npm run deploy:report`)、remote D1 に `0002` を適用 (`npm run db:migrate:remote`)
-4. 本番 SQLite (showway-t4g の Rails 本番) を取って export → remote D1 に import。remote D1 の今のデータは 2026-06 のスナップショット (orders 251) なので必ず取り直す
-5. app をデプロイ (`npm run deploy`) して、サインイン・申込入力・CSV・PDF を本番で確認
-6. 切り替え後、Rails 版への入力を止める (並行で入力すると D1 とずれる)
+1. 本番でサインイン → 申込入力・CSV・PDF を確認する
+2. 切り替え後、Rails 版への入力を止める (並行で入力すると D1 とずれる。Rails 側で入力があったら export → import をやり直す)
+3. 動作確認後、旧 Worker `dedications-app` を削除する
 
 ## 注意
 
