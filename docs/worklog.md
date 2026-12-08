@@ -110,3 +110,12 @@ Rails と意図的に変えたところ:
 - `dedications` をデプロイ。https://dedications.kusanaginoturugi.workers.dev
 - 外からの確認: `/health` 200、未サインインの `/orders` は `/session/new` へ 303、`/assets/app.css` 200、`/dev/sign_in` 404、`/auth/authentik` は workers.dev の callback で Authentik へ 302、他オリジンの POST は 403。
 - 旧 Worker `dedications-app` は Cloudflare に残っている。
+
+## 2026-12-08 旧ホスト名のリダイレクト
+
+- `dedications.showway.biz` (Rails 版) へのアクセスを、`showway.biz` ゾーンの Redirect Rule (シングルリダイレクト、管理画面で作成) で workers.dev へ 302 で飛ばす。
+  - 条件 `(http.host eq "dedications.showway.biz")`、飛ばし先 `concat("https://dedications.kusanaginoturugi.workers.dev", http.request.uri.path)`、クエリ文字列は保持。
+  - 管理画面に「プロキシされていない可能性」と警告が出たが、Tunnel 経由でプロキシされており問題なく効いた。
+- Worker の route で飛ばす案は、wrangler の API トークンに `showway.biz` の Workers Routes 編集権限がなく失敗したので取りやめた (コードは元に戻した)。
+- 確認: `/`, `/orders?tab=x`, `/reports/pre_event` がパスとクエリを保ったまま workers.dev へ 302。
+- これで Rails 版にはこのホスト名で入れなくなった。

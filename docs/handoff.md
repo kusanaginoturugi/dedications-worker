@@ -4,6 +4,7 @@
 
 Rails 版の機能は一通り移植済みで、2026-12-08 に https://dedications.kusanaginoturugi.workers.dev へデプロイした (詳細は `docs/worklog.md`)。
 D1 には同日取得した Rails 本番 SQLite を投入済み。
+旧ホスト名 `dedications.showway.biz` は `showway.biz` ゾーンの Redirect Rule で workers.dev へ 302 で飛ばしている (Worker 側の設定ではない)。
 
 ## 主要ファイル
 
