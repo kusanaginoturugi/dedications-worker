@@ -57,3 +57,10 @@
   - 残り (dev): wrangler → miniflare → undici 7.29.1 (修正は 7.30.1)。ローカル開発だけで使う。wrangler の更新で解消する。
 - GitHub: CI (typecheck、両 Worker の dry-run build、npm audit、週次実行)、CodeQL (actions / javascript-typescript)、Dependency Review、Dependabot (npm / github-actions、週次) を追加。Dependabot alerts を有効化。
 - 検証: `wrangler dev` で、ヘッダだけ → 401、secret 違い → 401、secret 一致 → 200、secret 未設定 → 503、他オリジンからの POST → 403、同一オリジンの POST → 通過、レスポンスに CSP 等が付くことを確認。
+
+## 2026-12-08 ws の advisory 対応
+
+- CI の npm audit が ws 8.21.0 の [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr) (high、pong 応答の上限なしによるメモリ枯渇) で失敗した。ws は @cloudflare/puppeteer と wrangler → miniflare の依存。
+- `npm audit fix` で lockfile を更新: ws 8.21.0 → 8.23.1、hono 4.13.13 → 4.13.24 (moderate 5 件を解消)、wrangler 4.152.0 → 4.171.1。package.json は変更なし。
+- 検証: typecheck、両 Worker の dry-run build、CI と同じ audit 判定 (除外以外の high 以上 0 件)、除外依存がバンドルに入っていないことを確認。
+- 残り: basic-ftp と extract-zip の除外は継続。@cloudflare/puppeteer 2.0.1 は @puppeteer/browsers に依存しなくなったので、2 系へ上げれば除外をやめられる (破壊的変更なので別途対応)。
