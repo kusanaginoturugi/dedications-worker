@@ -125,4 +125,4 @@ Rails と意図的に変えたところ:
 - 本番 (workers.dev) で Authentik サインインを確認。
 - 停止前に Rails 本番 DB と import 済みスナップショットを比べ、orders 件数・各テーブルの最終更新が一致することを確認。
 - showway-t4g のコンテナで `dedications.service` を `systemctl disable --now` (inactive / disabled)。
-- Rails repo の GitHub Actions は main への push で `systemctl restart dedications.service` するので、Rails repo に push すると再び起動する。
+- Rails repo の GitHub Actions (CI ワークフロー) は main への push で `systemctl restart dedications.service` するので、`gh workflow disable CI` で無効化した。

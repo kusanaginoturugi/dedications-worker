@@ -20,7 +20,7 @@ D1 には同日取得した Rails 本番 SQLite を投入済み。
 
 1. 本番で申込入力・CSV・PDF を確認する (サインインは確認済み)
 
-Rails 版の `dedications.service` は 2026-12-08 に停止・無効化した。Rails repo の main に push すると自動デプロイで再起動するので注意。
+Rails 版の `dedications.service` は 2026-12-08 に停止・無効化した。自動デプロイで再起動しないよう、Rails repo の CI ワークフロー (deploy ジョブを含む) も無効化済み。
 
 ## 注意
 
