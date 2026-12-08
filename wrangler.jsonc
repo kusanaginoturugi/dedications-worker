@@ -1,14 +1,20 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "dedications-app",
+  // 公開 URL: https://dedications.kusanaginoturugi.workers.dev
+  "name": "dedications",
   "main": "src/index.ts",
   "compatibility_date": "2026-06-21",
-  // 前段の認証プロキシを通さずに届く公開 URL を作らない
-  "workers_dev": false,
+  // 認証はアプリ内の Authentik OIDC で行うので workers.dev で公開する。preview URL は作らない
+  "workers_dev": true,
   "preview_urls": false,
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  // CSS / JS / アイコン。認証なしで配信されるので、秘密を置かない
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
   "d1_databases": [
     {
       "binding": "DB",
@@ -24,12 +30,11 @@
     }
   ],
   "vars": {
-    "AUTH_EMAIL_HEADER": "x-authentik-email",
-    "AUTH_NAME_HEADER": "x-authentik-name",
-    "AUTH_GROUPS_HEADER": "x-authentik-groups",
-    "ADMIN_GROUP": "dedications-admin",
+    "AUTHENTIK_URL": "https://auth.showway.biz",
+    "ADMIN_GROUPS": "dedications-admin,myouou-admins",
     "MASTERS_URL": "https://osystem-masters.kusanaginoturugi.workers.dev"
   },
+  // secrets: AUTHENTIK_CLIENT_ID, AUTHENTIK_CLIENT_SECRET, SESSION_SECRET
   "observability": {
     "enabled": true
   }

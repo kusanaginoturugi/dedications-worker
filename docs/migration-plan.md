@@ -14,12 +14,12 @@ Rails 版 `kusanaginoturugi/dedications` を、Cloudflare Workers / Hono / D1 �
 
 ## Architecture
 
-- `dedications-app`
+- `dedications` (旧称 `dedications-app`。workers.dev の URL を `dedications.kusanaginoturugi.workers.dev` にするため改名)
   - Hono 本体
   - D1 CRUD
   - HTML 画面
   - CSV 出力
-  - 認証ヘッダから current user を解決
+  - Authentik OIDC でサインインし、署名付き Cookie から current user を解決
 - `dedications-report-renderer`
   - Browser Run / `@cloudflare/puppeteer`
   - app から渡された HTML を PDF 化
@@ -27,13 +27,11 @@ Rails 版 `kusanaginoturugi/dedications` を、Cloudflare Workers / Hono / D1 �
 
 ## 認証
 
-authentik または Cloudflare Access を前段に置く。
-アプリはパスワードを持たず、認証済みヘッダの email を `users.email` と照合する。
+Rails 版 (2026-10-21〜) と同じく、Authentik の OIDC でアプリ自身がサインインする。
+前段の認証プロキシや Cloudflare Access は使わない。
 
-初期方針:
-
-- 未登録 email は `403`
-- `users.is_admin = 1` または `ADMIN_GROUP` で admin 判定
+- callback で `sub` → email の順に `users` を探し、なければ作る (Rails と同じ)
+- `ADMIN_GROUPS` のグループにいれば `is_admin` を立てる。サインインのたびに上書き
 - Rails の `password_digest` は移行しない
 
 ## D1 移行
@@ -71,9 +69,13 @@ Prawn は移植しない。
 
 この形にすると renderer は D1 権限を持たず、PDF 生成だけに閉じられる。
 
+## 決定済み (2026-12-08)
+
+- 認証: Worker 自身が Authentik OIDC でサインインする (Access / proxy outpost は使わない)
+- `users` の初期登録: Authentik でサインインしたときに作る。管理画面からも追加できる
+- CSV: Rails と同じ Shift_JIS (Windows-31J)
+- 公開先: `https://dedications.kusanaginoturugi.workers.dev` (独自ドメインは使わない)
+
 ## 未決定
 
-- Cloudflare Access 経由にするか、authentik outpost のヘッダを直接信頼するか
-- `users` の初期登録方法
-- CSV を UTF-8 に寄せるか、Shift_JIS を維持するか
-- `MasterSync` の接続先と同期タイミング
+- `MasterSync` の同期タイミング (今は管理画面の「マスタ同期」ボタンだけ)

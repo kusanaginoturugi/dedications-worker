@@ -72,3 +72,31 @@
 - 2 系の型は runtime の `BrowserRun` 型を使うため、README の指示どおり `npm run cf-typegen` で `worker-configuration.d.ts` を再生成した (workerd 1.20260617.1 → 1.20261203.1)。renderer の `BROWSER: Fetcher` は 2 系の `BrowserWorker` 型を満たすのでコードは変更なし。
 - 検証: typecheck、両 Worker の dry-run build、renderer を `wrangler dev` で起動して `POST /render/pdf` が 200 で日本語入りの PDF を返すことを確認。
 - 残り (dev): node-gyp → tar (high)、glob / minimatch (moderate)。直すには node-gyp 13 への破壊的更新が要る。CI の audit は `--omit=dev` なので失敗しない。
+
+## 2026-12-08 Rails 版との差分を埋めて公開準備
+
+Rails 版 (`../dedications`、HEAD `1b7a68a`) と突き合わせたところ、Worker 版は 2026-06-21 の骨組みのままで、申込 CRUD の最小版・伝道会・代理在庫帳票の集計だけだった。足りなかったものを移植した。
+
+- 認証: 前段プロキシのヘッダ (`x-authentik-*` + `AUTH_PROXY_SECRET`) をやめ、Rails 版と同じ Authentik OIDC (`/auth/authentik` → `/auth/callback`) にした。セッションは `SESSION_SECRET` で署名した Cookie (12 時間)。flash も Cookie。
+- 公開: Worker 名を `dedications-app` → `dedications` にし、`workers_dev: true` で https://dedications.kusanaginoturugi.workers.dev に出す。preview URL は無効のまま。renderer は非公開のまま。
+- D1: `0002_reports_and_authentik.sql` で `users.authentik_subject` と帳票入力値の3テーブル (`pre_event_quantities` / `proxy_inventory_quantities` / `inventory_check_quantities`) を追加。
+- 申込: 詳細画面、種類タブ・合計カード・並べ替え・番号/通し番号の抜け表示つき一覧、個別集計、処理状況、伝道会のコード/名称検索入力、更新時に空欄の項目を残す処理、Rails と同じ検証。
+- 帳票: 前夜祭・当日 (入力・保存)、代理・在庫 (手入力の奉納数と道具数チェックの保存)、各種代理奉納 (合計 / 種類別)。それぞれ HTML / CSV (Shift_JIS) / PDF。
+- 管理: ユーザー一覧・追加・編集 (パスワード欄は Authentik なので無し)、伝道会の同期・対象更新は flash 付きで一覧に戻る形にした。
+- 画面: Rails の `application.css` と `application.js`、各 view の `<style>` / `<script>` を `public/assets/` に集約。CSP は `script-src 'self'` (inline script なし)。
+- Shift_JIS は依存を足さず、ランタイムの `TextDecoder("shift_jis")` から逆引き表を作って変換する (workerd で動作確認済み)。
+- PDF の余白: Puppeteer は `pt` を受け付けないので、Prawn の pt 指定を mm に換算して渡す。
+
+Rails と意図的に変えたところ:
+
+- 代理・在庫の CSV / PDF ボタンは、保存前の入力値を GET で送る。Rails はこの `quantities[]` を前夜祭の奉納数として読んでしまい、①前日・当日の合計が狂う。Worker では代理奉納の手入力欄と道具数チェックにだけ当て、前夜祭は保存済みの値を使う。
+- 日付 (今日の既定値、入力日) は JST。Rails は `config.time_zone` 未設定で UTC だった。
+- 検証メッセージは日本語。Rails は rails-i18n が無いので数値系のメッセージが英語混じりだった。
+- 伝道会検索候補の描画は `textContent` で行う (Rails は `innerHTML` に名称を埋めていた)。
+
+検証 (local、`wrangler dev`):
+
+- 全画面 200、未サインインは `/session/new` へ 303、他オリジンからの POST は 403。
+- 申込の登録 (伝道会コード入力からの解決)、ページ番号重複・通し番号重複の 422、空欄更新で値が残ること、flash 表示。
+- 前夜祭・代理在庫の保存 (範囲外 index・負数・不正 field を無視)、3種の CSV を CP932 として読めること、3種の PDF が A4 1 ページで出ること。
+- Rails development DB から export → local D1 import で件数一致 (users 2 / fellowships 94 / events 1 / orders 2 / inventory_check 21)。

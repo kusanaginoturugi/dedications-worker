@@ -1,3 +1,8 @@
 # cp .dev.vars.example .dev.vars
-# 本番は wrangler secret put AUTH_PROXY_SECRET で設定し、前段のプロキシが同じ値を x-auth-proxy-secret ヘッダで送る
-AUTH_PROXY_SECRET=local-dev-secret
+# 本番は wrangler secret put で設定する
+SESSION_SECRET=local-dev-session-secret-change-me
+# Authentik の provider (dedications-oidc) の値。Redirect URI に http://localhost:8787/auth/callback を足すとローカルでもサインインできる
+AUTHENTIK_CLIENT_ID=
+AUTHENTIK_CLIENT_SECRET=
+# ローカルだけ: Authentik を通さずに users.id でサインインする (/dev/sign_in?user_id=1)。本番では設定しない
+DEV_SIGN_IN=
