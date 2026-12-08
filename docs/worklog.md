@@ -64,3 +64,11 @@
 - `npm audit fix` で lockfile を更新: ws 8.21.0 → 8.23.1、hono 4.13.13 → 4.13.24 (moderate 5 件を解消)、wrangler 4.152.0 → 4.171.1。package.json は変更なし。
 - 検証: typecheck、両 Worker の dry-run build、CI と同じ audit 判定 (除外以外の high 以上 0 件)、除外依存がバンドルに入っていないことを確認。
 - 残り: basic-ftp と extract-zip の除外は継続。@cloudflare/puppeteer 2.0.1 は @puppeteer/browsers に依存しなくなったので、2 系へ上げれば除外をやめられる (破壊的変更なので別途対応)。
+
+## 2026-12-08 @cloudflare/puppeteer 2 への更新
+
+- @cloudflare/puppeteer 1.4.0 → 2.0.1。2 系は @puppeteer/browsers に依存しないので、basic-ftp と extract-zip が依存から消えた。`npm audit --omit=dev` は 0 件。
+- CI の audit から basic-ftp / extract-zip の除外と、除外依存がバンドルに入っていないかの確認ステップを削除した。
+- 2 系の型は runtime の `BrowserRun` 型を使うため、README の指示どおり `npm run cf-typegen` で `worker-configuration.d.ts` を再生成した (workerd 1.20260617.1 → 1.20261203.1)。renderer の `BROWSER: Fetcher` は 2 系の `BrowserWorker` 型を満たすのでコードは変更なし。
+- 検証: typecheck、両 Worker の dry-run build、renderer を `wrangler dev` で起動して `POST /render/pdf` が 200 で日本語入りの PDF を返すことを確認。
+- 残り (dev): node-gyp → tar (high)、glob / minimatch (moderate)。直すには node-gyp 13 への破壊的更新が要る。CI の audit は `--omit=dev` なので失敗しない。
