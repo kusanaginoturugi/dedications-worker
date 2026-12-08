@@ -126,3 +126,4 @@ Rails と意図的に変えたところ:
 - 停止前に Rails 本番 DB と import 済みスナップショットを比べ、orders 件数・各テーブルの最終更新が一致することを確認。
 - showway-t4g のコンテナで `dedications.service` を `systemctl disable --now` (inactive / disabled)。
 - Rails repo の GitHub Actions (CI ワークフロー) は main への push で `systemctl restart dedications.service` するので、`gh workflow disable CI` で無効化した。
+- Rails repo の `.github/dependabot.yml` を削除し、開いていた Dependabot の PR 6 本 (#35, #36, #40, #51, #68, #69) をブランチごと閉じた。
