@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@cloudflare/puppeteer": "^2.0.1",
-    "hono": "^4.13.13"
+    "hono": "^5.0.0"
   },
   "devDependencies": {
     "node-addon-api": "^8.9.2",
